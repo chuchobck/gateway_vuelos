@@ -42,6 +42,7 @@ const ERRORES_V2 = 'test/errores-v2.spec.ts';
 const PUENTE = 'src/eventos/puente-amqp.ts';
 const SERVIDOR_EVENTOS = 'src/eventos/servidor-eventos.ts';
 const EVENTOS_PRUEBA = 'test/eventos.spec.ts';
+const SMOKE_PRUEBA = 'test/smoke.spec.ts';
 const KIOSKO_PRUEBA = 'test/kiosko-salidas.spec.ts';
 
 /**
@@ -640,6 +641,22 @@ const MUTACIONES = [
     ],
     prueba: RUTAS,
     filtro: 'misma superficie que /graphql',
+  },
+  {
+    nombre: 'smoke-sin-404: el smoke deja de fallar con un 404 en /graphql/mobile',
+    archivos: [
+      {
+        archivo: 'scripts/smoke.sh',
+        cambios: [
+          [
+            '  if [ "$obtenido" = "$esperado" ]; then',
+            '  if [ "$obtenido" = "$esperado" ] || [ "$obtenido" = 404 ]; then',
+          ],
+        ],
+      },
+    ],
+    prueba: SMOKE_PRUEBA,
+    filtro: 'regla ausente',
   },
 ];
 const filtroNombre = process.argv[2];
