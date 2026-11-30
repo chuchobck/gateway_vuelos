@@ -603,6 +603,44 @@ const MUTACIONES = [
     prueba: KIOSKO_PRUEBA,
     filtro: 'nada sensible',
   },
+  {
+    nombre: 'graphql-mobile-sin-regla: se quita la regla de /graphql/mobile (vuelve el 404)',
+    archivos: [
+      {
+        archivo: TABLA,
+        cambios: [["patron: '/graphql/mobile',", "patron: '/graphql/movil-quitada',"]],
+      },
+    ],
+    prueba: RUTAS,
+    filtro: 'misma superficie que /graphql',
+  },
+  {
+    nombre: 'graphql-mobile-modo: /graphql/mobile exige token en vez de ser pública',
+    archivos: [
+      {
+        archivo: TABLA,
+        cambios: [
+          [
+            "patron: '/graphql/mobile',\n    destino: 'bff',\n    seguridad: PUBLICA,",
+            "patron: '/graphql/mobile',\n    destino: 'bff',\n    seguridad: { modo: 'token', scopes: [] },",
+          ],
+        ],
+      },
+    ],
+    prueba: RUTAS,
+    filtro: 'misma superficie que /graphql',
+  },
+  {
+    nombre: 'graphql-mobile-prefijo: /graphql/mobile/** deja de dar 404 bajo la ruta',
+    archivos: [
+      {
+        archivo: TABLA,
+        cambios: [["patron: '/graphql/mobile',", "patron: '/graphql/mobile/**',"]],
+      },
+    ],
+    prueba: RUTAS,
+    filtro: 'misma superficie que /graphql',
+  },
 ];
 const filtroNombre = process.argv[2];
 const elegidas = MUTACIONES.filter((m) => !filtroNombre || m.nombre.includes(filtroNombre));
