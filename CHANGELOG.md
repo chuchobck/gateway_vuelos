@@ -3,6 +3,15 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con
 [SemVer](https://semver.org/lang/es/).
 
+## [0.1.2] — fix: el smoke del CI sin bff
+
+### Corregido
+
+- `scripts/smoke.sh` esperaba 200 en `/graphql` y `/graphql/mobile` (agregados en la F3c), pero el CI
+  arranca el gateway sin bff y recibe 502. Ahora, sin `SMOKE_BFF=1`, espera 502 (la ruta está
+  declarada y llega al upstream); con `SMOKE_BFF=1`, 200. Un 404 falla en los dos escenarios.
+- `test/smoke.spec.ts` corre el script de verdad y una mutación nueva (`smoke-sin-404`).
+
 ## [0.1.1] — fase F3c: ruta `/graphql/mobile`
 
 ### Agregado

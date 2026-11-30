@@ -91,7 +91,7 @@ scripts/e2e-local.sh --preparar
 | `npm run test:mutaciones` | Rompe a propósito lo que cubre cada prueba y exige que falle (17 mutaciones) |
 | `npm run rutas:listar` | Imprime la tabla de rutas: ruta, método, upstream, seguridad y scopes |
 | `npm run contrato:sync` / `contrato:check` | Trae o compara el OpenAPI del core (de `main` de backend_vuelos) |
-| `scripts/smoke.sh <URL>` | Lo que el borde responde sin depender de los servicios |
+| `scripts/smoke.sh <URL>` | Lo que el borde responde sin depender de los servicios; con `SMOKE_BFF=1`, `/graphql*` debe dar 200 (sin ella, 502) |
 | `scripts/e2e-local.sh` | El recorrido real con los cinco servicios |
 
 ## Frontends detrás del gateway

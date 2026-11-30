@@ -74,7 +74,7 @@ describe('métricas', () => {
     ).toBe(1);
 
     expect(texto).toMatch(
-      /quinde_build_info\{service="quinde-gateway",version="0\.1\.1",environment="development"\} 1/,
+      /quinde_build_info\{service="quinde-gateway",version="0\.1\.2",environment="development"\} 1/,
     );
     // Las métricas por defecto del proceso
     expect(texto).toContain('process_cpu_seconds_total');

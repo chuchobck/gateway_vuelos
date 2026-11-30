@@ -210,7 +210,7 @@ Al final, la suscripción de prueba se da de baja (`DELETE /flights/v1/webhooks/
   http_server_requests_total{method="POST",route="__unmatched__",status="400"} 1
   http_server_requests_total{method="OPTIONS",route="/flights/v1/**",status="204"} 1
   http_server_requests_total{method="GET",route="__unmatched__",status="404"} 1
-  quinde_build_info{service="quinde-gateway",version="0.1.1",environment="development"} 1
+  quinde_build_info{service="quinde-gateway",version="0.1.2",environment="development"} 1
   gateway_auth_rejections_total{reason="missing_token"} 1
   gateway_auth_rejections_total{reason="insufficient_scope"} 1
   cubetas de GET /flights/v1/bookings 200:
@@ -246,7 +246,7 @@ Al final, la suscripción de prueba se da de baja (`DELETE /flights/v1/webhooks/
   {"tipo":1,"nombre":"auth.verify","padre":"f5fafb399db0d546","spanId":"091f689f2e6bef06","atributos":{"quinde.auth.mode":"token","quinde.request_id":"0cb4d0da-96ed-4ad6-9425-ce9bba2162bb"},"estado":0}
   {"tipo":2,"nombre":"GET /flights/v1/bookings/{bookingId}","padre":"-","spanId":"f5fafb399db0d546","atributos":{"http.request.method":"GET","quinde.request_id":"0cb4d0da-96ed-4ad6-9425-ce9bba2162bb","quinde.correlation_id":"corr-472da89c-7bba-4ed1-aad3-9d5b1b50771b","quinde.upstream":"core","quinde.auth.mode":"token","http.route":"/flights/v1/bookings/{bookingId}","http.response.status_code":200},"estado":0}
   {"tipo":3,"nombre":"GET /flights/v1/bookings/{bookingId}","padre":"f5fafb399db0d546","spanId":"bc519536a7cb386b","atributos":{"http.request.method":"GET","http.route":"/flights/v1/bookings/{bookingId}","quinde.upstream":"core","quinde.request_id":"0cb4d0da-96ed-4ad6-9425-ce9bba2162bb","quinde.correlation_id":"corr-472da89c-7bba-4ed1-aad3-9d5b1b50771b","http.response.status_code":200},"estado":0}
-  {"tipoContenido":"application/json","recurso":{"service.name":"quinde-gateway","service.version":"0.1.1","deployment.environment":"development"}}
+  {"tipoContenido":"application/json","recurso":{"service.name":"quinde-gateway","service.version":"0.1.2","deployment.environment":"development"}}
   ok   span raíz SERVER con la plantilla → GET /flights/v1/bookings/{bookingId}
   ok   hijos de la raíz: auth.verify (INTERNAL) y el upstream (CLIENT) → 1 3
   ok   service.name → quinde-gateway
