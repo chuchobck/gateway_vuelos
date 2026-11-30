@@ -4,7 +4,10 @@
 #
 #   scripts/smoke.sh https://api.quinde.example
 #
-# Sale con 1 al primer fallo. No usa tokens ni secretos.
+# SMOKE_BFF=1 (contra un despliegue con el bff arriba): /graphql y /graphql/mobile deben dar 200. Sin
+# ella se espera 502 (el bff no existe, como en el CI).
+#
+# Sale con 1 si algún chequeo falla. No usa tokens ni secretos.
 set -euo pipefail
 
 BASE="${1:?uso: scripts/smoke.sh <BASE_URL>}"
@@ -38,8 +41,16 @@ trap 'rm -f "$grande"' EXIT
 head -c 110000 /dev/zero | tr '\0' 'a' >"$grande"
 comprobar 'cuerpo de más de 100 kB' 413 -X POST -H 'content-type: application/json' --data-binary "@$grande" "$BASE/flights/v1/search"
 comprobar 'preflight' 204 -X OPTIONS -H 'origin: https://evil.example' -H 'access-control-request-method: POST' "$BASE/graphql"
+# /graphql y /graphql/mobile van al bff. Sin bff (el CI, UPSTREAM_BFF_URL=http://127.0.0.1:9) el 502
+# prueba que la ruta está declarada y llega al upstream; con el bff real (SMOKE_BFF=1) es un 200.
+# Un 404 (ruta no declarada) falla en los dos escenarios.
+if [ "${SMOKE_BFF:-0}" = 1 ]; then
+  bff_esperado=200 bff_escenario='con bff real (SMOKE_BFF=1)'
+else
+  bff_esperado=502 bff_escenario='sin bff, 502 = ruta declarada'
+fi
 for ruta in graphql graphql/mobile; do
-  comprobar "consulta __typename en /$ruta" 200 -X POST -H 'content-type: application/json' --data '{"query":"{ __typename }"}' "$BASE/$ruta"
+  comprobar "consulta __typename en /$ruta, $bff_escenario" "$bff_esperado" -X POST -H 'content-type: application/json' --data '{"query":"{ __typename }"}' "$BASE/$ruta"
 done
 
 cabeceras=$(curl -s -D - -o /dev/null "$BASE/health")
