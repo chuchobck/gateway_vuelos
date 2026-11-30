@@ -116,6 +116,13 @@ export const TABLA_RUTAS: readonly ReglaRuta[] = [
     cuerpoMaximo: CUERPO_100KB,
     nota: 'Lecturas públicas (searchFlights, seatMap, flightStatus); el BFF limita por operación',
   },
+  {
+    patron: '/graphql/mobile',
+    destino: 'bff',
+    seguridad: PUBLICA,
+    cuerpoMaximo: CUERPO_100KB,
+    nota: 'Superficie GraphQL de la app móvil (BFF 0.3.1): misma configuración que /graphql; segmento exacto',
+  },
 
   // --- notifier ------------------------------------------------------------------------------
   {
