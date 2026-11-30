@@ -132,8 +132,13 @@ y reiniciados juntos. Un cliente que reciba 401 refresca o vuelve a iniciar sesi
 
 ```bash
 scripts/smoke.sh https://api.quinde.example   # lo que el borde responde sin depender de los servicios
+SMOKE_BFF=1 scripts/smoke.sh https://api.quinde.example   # con el bff arriba: /graphql y /graphql/mobile deben dar 200
 curl -s https://api.quinde.example/health/upstreams | jq
 ```
+
+`SMOKE_BFF=1` es para un despliegue con el bff arriba: `/graphql` y `/graphql/mobile` deben dar 200.
+Sin ella el smoke espera 502 en esas dos rutas (el CI arranca el gateway sin bff): un 502 prueba que
+la ruta está declarada y llega al upstream; un 404 falla siempre.
 
 La verificación completa, con los cinco servicios en local, está en [E2E-LOCAL.md](E2E-LOCAL.md).
 
