@@ -270,7 +270,7 @@ describe('trazas', () => {
 
       for (const span of spans) {
         expect(span.servicio).toBe('quinde-gateway');
-        expect(span.recurso['service.version']).toBe('0.1.0');
+        expect(span.recurso['service.version']).toBe('0.1.1');
         expect(span.recurso['deployment.environment']).toBe('development');
         for (const atributo of Object.keys(span.atributos)) {
           expect(ATRIBUTOS_PERMITIDOS.has(atributo)).toBe(true);
