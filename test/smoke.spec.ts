@@ -47,7 +47,8 @@ describe('smoke.sh', () => {
 
   it('un 404 en /graphql/mobile (regla ausente) hace fallar el smoke en los dos escenarios', async () => {
     const sinMobile = TABLA_RUTAS.filter((r) => r.patron !== '/graphql/mobile');
-    for (const entorno of [{}, { SMOKE_BFF: '1' }]) {
+    const escenarios: Record<string, string>[] = [{}, { SMOKE_BFF: '1' }];
+    for (const entorno of escenarios) {
       const gateway = await new GatewayDePrueba(servicios, {}, sinMobile).iniciar();
       try {
         const { codigo, salida } = await correrSmoke(gateway.base, entorno);
