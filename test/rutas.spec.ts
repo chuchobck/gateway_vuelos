@@ -25,6 +25,7 @@ describe('rutas', () => {
   describe('cada prefijo llega a su upstream, con su ruta intacta', () => {
     const casos: [string, string, string][] = [
       ['POST', '/graphql', 'bff'],
+      ['POST', '/graphql/mobile', 'bff'],
       ['GET', '/flights/v1/webhooks', 'notifier'],
       ['POST', '/flights/v1/webhooks', 'notifier'],
       ['DELETE', '/flights/v1/webhooks/7d3c0f8e-2b1a-4c5d-9e6f-0a1b2c3d4e5f', 'notifier'],
@@ -83,6 +84,68 @@ describe('rutas', () => {
       }
       // Se reenvía la ruta que se decidió (decodificada y canónica), no otra
       expect(servicios.upstreams.notifier.ultima().url).toBe('/flights/v1/webhooks');
+    });
+  });
+
+  describe('/graphql/mobile es la misma superficie que /graphql (fase F3c)', () => {
+    it.each(['/graphql', '/graphql/mobile'])(
+      '%s: pública, cualquier método, Authorization intacto y ruta canónica',
+      async (ruta) => {
+        for (const metodo of ['POST', 'GET', 'OPTIONS']) {
+          servicios.reiniciar();
+          const respuesta = await gateway.pedir({
+            metodo,
+            ruta,
+            cabeceras: { authorization: 'Bearer no.es.un-jwt' },
+            cuerpo: metodo === 'POST' ? '{}' : undefined,
+          });
+          expect(respuesta.status).not.toBe(401);
+          expect(servicios.upstreams.bff.recibidas).toHaveLength(1);
+          // El gateway no verifica ni quita el Authorization: lo reenvía tal cual
+          expect(servicios.upstreams.bff.ultima().cabeceras['authorization']).toBe(
+            'Bearer no.es.un-jwt',
+          );
+          expect(servicios.upstreams.bff.ultima().url).toBe(ruta);
+        }
+      },
+    );
+
+    it('mayúsculas y barra final llegan al bff igual que en /graphql, con la ruta canónica', async () => {
+      for (const ruta of ['/GraphQL/Mobile', '/graphql/mobile/', '/GRAPHQL/MOBILE/']) {
+        servicios.reiniciar();
+        const respuesta = await gateway.pedir({ metodo: 'POST', ruta, cuerpo: '{}' });
+        expect(respuesta.status).toBe(200);
+        expect(servicios.upstreams.bff.recibidas).toHaveLength(1);
+        // Se reenvía con sus mayúsculas y sin la barra final (igual que /graphql)
+        expect(servicios.upstreams.bff.ultima().url).toBe(ruta.replace(/\/$/, ''));
+      }
+      // /graphql se comporta igual con esas variantes
+      servicios.reiniciar();
+      expect(
+        (await gateway.pedir({ metodo: 'POST', ruta: '/GraphQL/', cuerpo: '{}' })).status,
+      ).toBe(200);
+    });
+
+    it('/graphql/mobile/extra y /graphql/extra son 404 sin tocar ningún upstream', async () => {
+      for (const ruta of ['/graphql/mobile/extra', '/graphql/extra', '/GraphQL/Mobile/x']) {
+        servicios.reiniciar();
+        const respuesta = await gateway.pedir({ metodo: 'POST', ruta, cuerpo: '{}' });
+        expect(respuesta.status).toBe(404);
+        expect(servicios.totalIniciadas()).toBe(0);
+      }
+    });
+
+    it('un cuerpo de más de 100 kB se rechaza (413) igual en las dos', async () => {
+      for (const ruta of ['/graphql', '/graphql/mobile']) {
+        servicios.reiniciar();
+        const respuesta = await gateway.pedir({
+          metodo: 'POST',
+          ruta,
+          cabeceras: { 'content-type': 'application/json' },
+          cuerpo: 'a'.repeat(110_000),
+        });
+        expect(respuesta.status).toBe(413);
+      }
     });
   });
 
@@ -168,6 +231,9 @@ describe('rutas', () => {
       '/oauth2/authorize',
       '/flights.v1.FlightsService/SearchFlights',
       '/graphql/extra',
+      '/graphql/mobile/extra',
+      '/graphql/mobile/extra/mas',
+      '/graphql/mobilex',
       '/favicon.ico',
     ])('%s → 404 ProblemDetails, sin upstream', async (ruta) => {
       const respuesta = await gateway.pedir({ ruta });

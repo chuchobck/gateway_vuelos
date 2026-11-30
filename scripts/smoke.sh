@@ -38,6 +38,9 @@ trap 'rm -f "$grande"' EXIT
 head -c 110000 /dev/zero | tr '\0' 'a' >"$grande"
 comprobar 'cuerpo de más de 100 kB' 413 -X POST -H 'content-type: application/json' --data-binary "@$grande" "$BASE/flights/v1/search"
 comprobar 'preflight' 204 -X OPTIONS -H 'origin: https://evil.example' -H 'access-control-request-method: POST' "$BASE/graphql"
+for ruta in graphql graphql/mobile; do
+  comprobar "consulta __typename en /$ruta" 200 -X POST -H 'content-type: application/json' --data '{"query":"{ __typename }"}' "$BASE/$ruta"
+done
 
 cabeceras=$(curl -s -D - -o /dev/null "$BASE/health")
 if grep -qi '^x-request-id: [0-9a-f-]\{36\}' <<<"$cabeceras" &&
