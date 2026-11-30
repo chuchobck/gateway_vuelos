@@ -1,6 +1,6 @@
 {
   "name": "quinde-gateway",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Quinde · Gateway: la puerta única de la arquitectura de vuelos",
   "private": true,
   "license": "UNLICENSED",
