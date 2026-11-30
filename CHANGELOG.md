@@ -3,6 +3,14 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con
 [SemVer](https://semver.org/lang/es/).
 
+## [0.1.1] — fase F3c: ruta `/graphql/mobile`
+
+### Agregado
+
+- `/graphql/mobile` hacia el bff, con la misma configuración que `/graphql` (pública, cualquier
+  método, 100 kB, mismos límites y CORS). Segmento exacto: nada bajo ella ni bajo `/graphql` se
+  enruta. Pruebas, smoke y tres mutaciones.
+
 ## [Sin publicar] — fase F1c: rutas de kiosko y salidas
 
 ### Agregado

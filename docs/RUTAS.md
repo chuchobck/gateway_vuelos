@@ -62,6 +62,7 @@ Contrato v2 del core: 2.0.0 (30 operaciones)
 | `/health/ready` | `GET` | `gateway` | `publica` |  |
 | `/health/upstreams` | `GET` | `gateway` | `publica` |  |
 | `/graphql` | `*` | `bff` | `publica` |  |
+| `/graphql/mobile` | `*` | `bff` | `publica` |  |
 | `/flights/v1/webhooks` | `*` | `notifier` | `token` | `flights:webhooks` |
 | `/flights/v1/webhooks/*` | `*` | `notifier` | `token` | `flights:webhooks` |
 | `/flights/v1/admin/**` | `*` | `core` | `token` | `flights:admin` |
@@ -155,7 +156,12 @@ un cambio, la prueba falla a propósito.
 ## Notas por regla
 
 - **`/graphql`**: es pública. El BFF limita por operación, rechaza lotes y fija la profundidad
-  máxima. Una ruta bajo `/graphql/...` es 404.
+  máxima. Una ruta bajo `/graphql/...` es 404, salvo `/graphql/mobile`, la excepción declarada.
+- **`/graphql/mobile`**: la superficie GraphQL de la app móvil (BFF 0.3.1), con EXACTAMENTE la
+  configuración de `/graphql`: pública (el `Authorization` pasa intacto, el gateway no lo verifica;
+  el servicio lo vuelve a verificar), cualquier método, cuerpo de 100 kB y los mismos límites y CORS.
+  Es de segmento exacto: `/graphql/mobile/extra` y `/graphql/extra` son 404 sin llegar al BFF.
+  Mayúsculas y barra final se normalizan igual que en `/graphql`.
 - **`/flights/v1/webhooks/*`**: solo un nivel (`DELETE /webhooks/{id}`), como pide el plan. Algo
   más profundo (`/webhooks/x/y`) cae en `/flights/v1/**` y llega al core, que con
   `WEBHOOKS_MODE=notifier` responde 404.

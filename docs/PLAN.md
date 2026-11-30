@@ -491,3 +491,19 @@ configuración que el resto de repos.
 - **Contra el core real**: las pruebas usan un core falso. Los topes (10, 20 y 60) y la sesión
   `Authorization: Kiosk` salen del encargo, no se leyeron del código del core.
 - **Una ruta de kiosko desde un navegador real** (solo el preflight y las cabeceras, con un cliente HTTP).
+
+## Fase F3c: ruta `/graphql/mobile`
+
+### Qué se hizo
+
+- Una regla nueva en `tabla-rutas.ts`: `/graphql/mobile` → bff, copia exacta de la de `/graphql`
+  (pública, cualquier método, 100 kB, mismos límites y CORS). Se reutilizó el patrón tal cual: no
+  hizo falta tocar el resolvedor ni agregar un modo.
+- `/graphql/mobile/extra`, `/graphql/extra` y cualquier otra ruta bajo ellas siguen siendo 404. Las
+  mayúsculas y la barra final se comportan igual que en `/graphql`.
+- Pruebas en `test/rutas.spec.ts`, consulta `{ __typename }` en el smoke y tres mutaciones
+  (`graphql-mobile-sin-regla`, `-modo`, `-prefijo`). Versión 0.1.1.
+
+### Qué no se pudo verificar
+
+- **El smoke contra el BFF 0.3.1 real**: solo se ve al desplegar (las pruebas usan un bff falso).
